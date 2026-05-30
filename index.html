@@ -472,71 +472,98 @@
 
 <footer>© SignalMoto — Turn signals for every ride.</footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const STORAGE_KEY = 'signalmoto_v1';
+/* ============== SUPABASE CONFIG ==============
+   Get these from: Supabase Dashboard → Project Settings → API
+*/
+const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
 
-const defaultData = {
-  categories: ['All', 'Front Blinkers', 'Rear Blinkers', 'Full Sets', 'Sequential', 'Bullet Style', 'Stalk Style', 'Flush Mount', 'Integrated Tail'],
-  brands: ['All', 'Yamaha', 'Honda', 'Kawasaki', 'Suzuki', 'Harley-Davidson', 'Ducati', 'BMW Motorrad', 'KTM', 'Triumph', 'Royal Enfield', 'Universal'],
-  products: [
-    { id: 1, name: 'Amber Bullet Front Blinkers (Pair)', price: 39.99, category: 'Front Blinkers', brand: 'Yamaha', model: 'MT-07 / MT-09 / R6', desc: 'Chrome bullet-style front turn signals with amber LED. Plug-and-play harness. DOT compliant.', images: ['https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=800&auto=format&fit=crop','https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?w=800&auto=format&fit=crop'] },
-    { id: 2, name: 'Sequential Flow LED Set', price: 89.99, category: 'Sequential', brand: 'Honda', model: 'CBR 600RR / 1000RR', desc: 'Smoked lens 4-piece set with sequential flowing turn signals. Built-in resistor.', images: ['https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?w=800&auto=format&fit=crop','https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=800&auto=format&fit=crop','https://images.unsplash.com/photo-1449426468159-d96dbf08f19f?w=800&auto=format&fit=crop'] },
-    { id: 3, name: 'Mini Stalk LED Indicators', price: 24.99, category: 'Stalk Style', brand: 'Kawasaki', model: 'Ninja 400 / Z650 / Z900', desc: 'Compact M10 stalk indicators, weatherproof, 12 high-output LEDs each.', images: ['https://images.unsplash.com/photo-1449426468159-d96dbf08f19f?w=800&auto=format&fit=crop'] },
-    { id: 4, name: 'Chrome Cruiser Bullets', price: 54.99, category: 'Bullet Style', brand: 'Harley-Davidson', model: 'Sportster / Iron 883 / Forty-Eight', desc: 'Classic chrome bullet blinkers. Pair with mounting brackets included.', images: ['https://images.unsplash.com/photo-1571068316344-75bc76f77890?w=800&auto=format&fit=crop','https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=800&auto=format&fit=crop'] },
-    { id: 5, name: 'Flush Mount LED Blinkers', price: 44.99, category: 'Flush Mount', brand: 'Ducati', model: 'Panigale V2 / V4', desc: 'Low-profile flush mount blinkers, smoked lens. Race-inspired clean look.', images: ['https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?w=800&auto=format&fit=crop','https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=800&auto=format&fit=crop'] },
-    { id: 6, name: 'Adventure Bike Front Blinkers', price: 49.99, category: 'Front Blinkers', brand: 'BMW Motorrad', model: 'R 1250 GS / F 850 GS', desc: 'Heavy-duty turn signals for adventure touring. Vibration-resistant.', images: ['https://images.unsplash.com/photo-1502744688674-c619d1586c9e?w=800&auto=format&fit=crop','https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?w=800&auto=format&fit=crop'] },
-    { id: 7, name: 'KTM Duke Rear Blinker Pair', price: 32.99, category: 'Rear Blinkers', brand: 'KTM', model: 'Duke 390 / 790 / 890', desc: 'OEM-style rear turn signals with smoked lens.', images: ['https://images.unsplash.com/photo-1571068316344-75bc76f77890?w=800&auto=format&fit=crop'] },
-    { id: 8, name: 'Integrated Tail Light + Blinker', price: 119.99, category: 'Integrated Tail', brand: 'Suzuki', model: 'GSX-R 600 / 750 / 1000', desc: 'All-in-one integrated tail with built-in turn signals. Cleans up the rear end.', images: ['https://images.unsplash.com/photo-1502744688674-c619d1586c9e?w=800&auto=format&fit=crop','https://images.unsplash.com/photo-1571068316344-75bc76f77890?w=800&auto=format&fit=crop'] },
-    { id: 9, name: 'Triumph Bonneville Classic Blinkers', price: 64.99, category: 'Bullet Style', brand: 'Triumph', model: 'Bonneville T100 / T120', desc: 'Vintage-style chrome blinkers matching Bonneville aesthetics. Pair.', images: ['https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=800&auto=format&fit=crop'] },
-    { id: 10, name: 'Royal Enfield OEM-Spec Blinkers', price: 28.99, category: 'Rear Blinkers', brand: 'Royal Enfield', model: 'Classic 350 / Meteor / Himalayan', desc: 'Direct fit replacement blinkers, OEM-spec quality.', images: ['https://images.unsplash.com/photo-1571068316344-75bc76f77890?w=800&auto=format&fit=crop'] },
-    { id: 11, name: 'Universal LED Mini Blinkers (Pair)', price: 18.99, category: 'Front Blinkers', brand: 'Universal', model: 'Fits most bikes (M10 thread)', desc: 'Budget-friendly universal LED mini blinkers. Sold as a pair.', images: ['https://images.unsplash.com/photo-1449426468159-d96dbf08f19f?w=800&auto=format&fit=crop'] },
-    { id: 12, name: 'Complete 4-Piece Sport Bike Set', price: 99.99, category: 'Full Sets', brand: 'Yamaha', model: 'R3 / R6 / R1', desc: 'Front + rear blinker pairs. Smoked lens, sequential mode option.', images: ['https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?w=800&auto=format&fit=crop','https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=800&auto=format&fit=crop','https://images.unsplash.com/photo-1502744688674-c619d1586c9e?w=800&auto=format&fit=crop'] }
-  ],
+const sb = (SUPABASE_URL.startsWith('http') && SUPABASE_ANON_KEY.length > 20)
+  ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
+
+/* In-memory state (synced from Supabase) */
+let state = {
+  categories: [],
+  brands: [],
+  products: [],
   orders: [],
-  cart: {},
+  cart: JSON.parse(localStorage.getItem('sm_cart') || '{}'),
   filter: 'All',
   brandFilter: 'All',
-  admins: [{ username: 'admin', password: 'admin123' }],
-  session: { loggedIn: false, username: null }
+  user: null,
+  isAdmin: false
 };
+function saveCart() { localStorage.setItem('sm_cart', JSON.stringify(state.cart)); }
 
-let data = load();
-function load() {
-  try { const s = localStorage.getItem(STORAGE_KEY); if (s) return JSON.parse(s); } catch(e) {}
-  return JSON.parse(JSON.stringify(defaultData));
+/* ============== DATA LAYER (Supabase) ============== */
+async function loadAll() {
+  if (!sb) { showConfigError(); return; }
+  const [cats, brs, prods] = await Promise.all([
+    sb.from('categories').select('name').order('position'),
+    sb.from('brands').select('name').order('position'),
+    sb.from('products').select('*').order('id')
+  ]);
+  state.categories = ['All', ...(cats.data || []).map(c => c.name)];
+  state.brands = ['All', ...(brs.data || []).map(b => b.name)];
+  state.products = (prods.data || []).map(p => ({
+    id: p.id, name: p.name, price: Number(p.price), category: p.category || 'All',
+    brand: p.brand || '', model: p.model || '', desc: p.description || '',
+    images: Array.isArray(p.images) ? p.images : []
+  }));
+  renderChips(); renderProducts();
 }
-function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+async function loadOrders() {
+  if (!sb || !state.isAdmin) return;
+  const { data: orders } = await sb.from('orders').select('*').order('created_at', { ascending: false });
+  const { data: items } = await sb.from('order_items').select('*');
+  state.orders = (orders || []).map(o => ({
+    id: o.id,
+    customer: { name: o.customer_name, email: o.customer_email, address: o.customer_address },
+    items: (items || []).filter(i => i.order_id === o.id).map(i => ({
+      productId: i.product_id, name: i.name, price: Number(i.price), qty: i.qty
+    })),
+    total: Number(o.total), status: o.status, createdAt: o.created_at
+  }));
+  renderOrders();
+}
+function showConfigError() {
+  document.getElementById('productGrid').innerHTML =
+    '<div style="grid-column:1/-1;background:#fff4d6;border:1px solid #ffd060;padding:20px;border-radius:12px;color:#8a6d00;">' +
+    '<strong>⚠️ Supabase not configured.</strong><br>Open <code>index.html</code> and set <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> at the top of the &lt;script&gt; tag. See <code>SETUP.md</code>.</div>';
+}
 
-/* ---------- IMAGE HELPERS ---------- */
-function productImages(p) {
-  if (Array.isArray(p.images) && p.images.length) return p.images;
-  if (p.image) return [p.image];
-  return [];
+/* ============== AUTH ============== */
+async function refreshSession() {
+  if (!sb) return;
+  const { data: { session } } = await sb.auth.getSession();
+  state.user = session?.user || null;
+  if (state.user) {
+    const { data } = await sb.from('admin_emails').select('email').eq('email', state.user.email).maybeSingle();
+    state.isAdmin = !!data;
+  } else { state.isAdmin = false; }
+  applyAuthUI();
 }
-function primaryImage(p) {
-  const imgs = productImages(p);
-  return imgs[0] || '';
-}
-
-/* ---------- AUTH ---------- */
-function isAdmin() { return data.session && data.session.loggedIn; }
 function applyAuthUI() {
-  const admin = isAdmin();
-  document.querySelectorAll('#navTabs button[data-admin]').forEach(b => b.classList.toggle('hidden', !admin));
+  document.querySelectorAll('#navTabs button[data-admin]').forEach(b => b.classList.toggle('hidden', !state.isAdmin));
   const btn = document.getElementById('authBtn');
-  if (admin) {
-    btn.innerHTML = '👤 ' + escapeHtml(data.session.username) + ' · Logout';
+  if (state.isAdmin) {
+    btn.innerHTML = '👤 ' + escapeHtml(state.user.email) + ' · Logout';
+  } else if (state.user) {
+    btn.innerHTML = '👤 ' + escapeHtml(state.user.email) + ' · Logout (not admin)';
   } else {
     btn.innerHTML = '🔒 Admin Login';
-    // if currently on a protected page, send back to shop
     const activePage = document.querySelector('#navTabs button.active')?.dataset.page;
     if (activePage === 'orders' || activePage === 'admin') goToPage('shop');
   }
 }
-function handleAuthClick() {
-  if (isAdmin()) {
-    data.session = { loggedIn: false, username: null };
-    save(); applyAuthUI(); toast('Logged out');
+async function handleAuthClick() {
+  if (state.user) {
+    await sb.auth.signOut();
+    await refreshSession();
+    toast('Logged out');
   } else {
     document.getElementById('loginUser').value = '';
     document.getElementById('loginPass').value = '';
@@ -546,55 +573,63 @@ function handleAuthClick() {
   }
 }
 function closeLogin() { document.getElementById('loginModal').classList.remove('open'); }
-function doLogin() {
-  const u = document.getElementById('loginUser').value.trim();
-  const p = document.getElementById('loginPass').value;
-  const ok = data.admins.some(a => a.username === u && a.password === p);
-  if (!ok) { document.getElementById('loginError').style.display = 'block'; return; }
-  data.session = { loggedIn: true, username: u };
-  save(); closeLogin(); applyAuthUI(); toast('Welcome, ' + u);
+async function doLogin() {
+  if (!sb) { toast('Supabase not configured'); return; }
+  const email = document.getElementById('loginUser').value.trim();
+  const password = document.getElementById('loginPass').value;
+  const { error } = await sb.auth.signInWithPassword({ email, password });
+  if (error) { document.getElementById('loginError').style.display = 'block'; document.getElementById('loginError').textContent = error.message; return; }
+  await refreshSession();
+  closeLogin();
+  if (!state.isAdmin) { toast('Signed in but you are not an admin'); return; }
+  toast('Welcome, ' + email);
+  loadOrders();
 }
 function goToPage(page) {
   const btn = document.querySelector(`#navTabs button[data-page="${page}"]`);
   if (btn) btn.click();
 }
 
-/* ---------- ROUTING ---------- */
+/* ============== ROUTING ============== */
 document.querySelectorAll('.nav-tabs button').forEach(btn => {
-  btn.onclick = () => {
-    if (btn.dataset.admin && !isAdmin()) { handleAuthClick(); return; }
+  btn.onclick = async () => {
+    if (btn.dataset.admin && !state.isAdmin) { handleAuthClick(); return; }
     document.querySelectorAll('.nav-tabs button').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     ['shop','orders','admin'].forEach(p => {
       document.getElementById('page-'+p).classList.toggle('hidden', p !== btn.dataset.page);
     });
-    if (btn.dataset.page === 'orders') renderOrders();
+    if (btn.dataset.page === 'orders') loadOrders();
     if (btn.dataset.page === 'admin') { renderAdminProducts(); renderAdminCategories(); renderAdminBrands(); refreshSelects(); }
     if (btn.dataset.page === 'shop') { renderChips(); renderProducts(); }
     window.scrollTo({top:0, behavior:'smooth'});
   };
 });
 
-/* ---------- SHOP ---------- */
+/* ============== IMAGE HELPERS ============== */
+function productImages(p) { return Array.isArray(p.images) ? p.images : []; }
+function primaryImage(p) { return productImages(p)[0] || ''; }
+
+/* ============== SHOP ============== */
 function renderChips() {
   const wrap = document.getElementById('chips');
   wrap.innerHTML = '<span style="font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;align-self:center;margin-right:4px;">Category</span>' +
-    data.categories.map(c =>
-      `<button class="chip ${data.filter===c?'active':''}" onclick="setFilter('${escapeAttr(c)}')">${escapeHtml(c)}</button>`
+    state.categories.map(c =>
+      `<button class="chip ${state.filter===c?'active':''}" onclick="setFilter('${escapeAttr(c)}')">${escapeHtml(c)}</button>`
     ).join('');
   const bwrap = document.getElementById('brandChips');
   bwrap.innerHTML = '<span style="font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;align-self:center;margin-right:4px;">Brand</span>' +
-    data.brands.map(b =>
-      `<button class="chip ${data.brandFilter===b?'active':''}" onclick="setBrandFilter('${escapeAttr(b)}')">${escapeHtml(b)}</button>`
+    state.brands.map(b =>
+      `<button class="chip ${state.brandFilter===b?'active':''}" onclick="setBrandFilter('${escapeAttr(b)}')">${escapeHtml(b)}</button>`
     ).join('');
 }
-function setFilter(c) { data.filter = c; save(); renderChips(); renderProducts(); }
-function setBrandFilter(b) { data.brandFilter = b; save(); renderChips(); renderProducts(); }
+function setFilter(c) { state.filter = c; renderChips(); renderProducts(); }
+function setBrandFilter(b) { state.brandFilter = b; renderChips(); renderProducts(); }
 function renderProducts() {
   const grid = document.getElementById('productGrid');
-  const items = data.products.filter(p =>
-    (data.filter === 'All' || p.category === data.filter) &&
-    (data.brandFilter === 'All' || p.brand === data.brandFilter)
+  const items = state.products.filter(p =>
+    (state.filter === 'All' || p.category === state.filter) &&
+    (state.brandFilter === 'All' || p.brand === state.brandFilter)
   );
   if (items.length === 0) { grid.innerHTML = '<p class="empty">No products match these filters.</p>'; return; }
   grid.innerHTML = items.map(p => `
@@ -614,10 +649,10 @@ function renderProducts() {
     </div>`).join('');
 }
 
-/* ---------- PRODUCT DETAIL ---------- */
+/* ============== PRODUCT DETAIL ============== */
 let pdActiveImg = 0;
 function openProductDetail(id) {
-  const p = data.products.find(x => x.id === id); if (!p) return;
+  const p = state.products.find(x => x.id === id); if (!p) return;
   pdActiveImg = 0;
   renderProductDetail(p);
   document.getElementById('productDetailModal').classList.add('open');
@@ -642,37 +677,29 @@ function renderProductDetail(p) {
       <button class="add-big" onclick="addToCart(${p.id})">Add to Cart</button>
     </div>`;
 }
-function pdSetImg(id, i) {
-  pdActiveImg = i;
-  const p = data.products.find(x => x.id === id);
-  if (p) renderProductDetail(p);
-}
+function pdSetImg(id, i) { pdActiveImg = i; const p = state.products.find(x => x.id === id); if (p) renderProductDetail(p); }
 
-/* ---------- CART ---------- */
-function addToCart(id) {
-  data.cart[id] = (data.cart[id] || 0) + 1;
-  save(); updateCartCount(); renderDrawer();
-  toast('Added to cart');
-}
+/* ============== CART (local) ============== */
+function addToCart(id) { state.cart[id] = (state.cart[id] || 0) + 1; saveCart(); updateCartCount(); renderDrawer(); toast('Added to cart'); }
 function changeQty(id, delta) {
-  data.cart[id] = (data.cart[id] || 0) + delta;
-  if (data.cart[id] <= 0) delete data.cart[id];
-  save(); updateCartCount(); renderDrawer();
+  state.cart[id] = (state.cart[id] || 0) + delta;
+  if (state.cart[id] <= 0) delete state.cart[id];
+  saveCart(); updateCartCount(); renderDrawer();
 }
-function removeFromCart(id) { delete data.cart[id]; save(); updateCartCount(); renderDrawer(); }
+function removeFromCart(id) { delete state.cart[id]; saveCart(); updateCartCount(); renderDrawer(); }
 function updateCartCount() {
-  const n = Object.values(data.cart).reduce((s,q) => s+q, 0);
+  const n = Object.values(state.cart).reduce((s,q) => s+q, 0);
   document.getElementById('cartCount').textContent = n;
 }
 function openCart() { document.getElementById('drawer').classList.add('open'); document.getElementById('drawerBg').classList.add('open'); renderDrawer(); }
 function closeCart() { document.getElementById('drawer').classList.remove('open'); document.getElementById('drawerBg').classList.remove('open'); }
 function renderDrawer() {
   const body = document.getElementById('drawerBody');
-  const entries = Object.entries(data.cart);
+  const entries = Object.entries(state.cart);
   if (entries.length === 0) { body.innerHTML = '<p class="empty">Your cart is empty.</p>'; document.getElementById('drawerTotal').textContent = '0.00'; return; }
   let total = 0;
   body.innerHTML = entries.map(([pid, qty]) => {
-    const p = data.products.find(x => x.id == pid); if (!p) return '';
+    const p = state.products.find(x => x.id == pid); if (!p) return '';
     total += p.price * qty;
     return `<div class="cart-item">
       <div class="thumb" style="background-image:url('${escapeAttr(primaryImage(p))}')"></div>
@@ -693,38 +720,44 @@ function renderDrawer() {
   document.getElementById('drawerTotal').textContent = total.toFixed(2);
 }
 
-/* ---------- CHECKOUT ---------- */
+/* ============== CHECKOUT ============== */
 function openCheckout() {
-  if (Object.keys(data.cart).length === 0) { toast('Your cart is empty'); return; }
+  if (Object.keys(state.cart).length === 0) { toast('Your cart is empty'); return; }
   document.getElementById('checkoutModal').classList.add('open');
 }
 function closeCheckout() { document.getElementById('checkoutModal').classList.remove('open'); }
-function submitOrder() {
+async function submitOrder() {
+  if (!sb) { toast('Supabase not configured'); return; }
   const name = document.getElementById('custName').value.trim();
   const email = document.getElementById('custEmail').value.trim();
   const address = document.getElementById('custAddress').value.trim();
   if (!name || !email || !address) { toast('Please fill in all fields'); return; }
-  const items = Object.entries(data.cart).map(([pid, qty]) => {
-    const p = data.products.find(x => x.id == pid);
-    return { productId: +pid, name: p.name, price: p.price, qty };
+  const items = Object.entries(state.cart).map(([pid, qty]) => {
+    const p = state.products.find(x => x.id == pid);
+    return { product_id: +pid, name: p.name, price: p.price, qty };
   });
+  if (items.length === 0) { toast('Cart is empty'); return; }
   const total = items.reduce((s,i) => s + i.price*i.qty, 0);
-  const order = { id: Date.now(), customer: {name, email, address}, items, total, status: 'Pending', createdAt: new Date().toISOString() };
-  data.orders.unshift(order);
-  data.cart = {};
+  const { data: order, error } = await sb.from('orders').insert({
+    customer_name: name, customer_email: email, customer_address: address,
+    total, status: 'Pending'
+  }).select().single();
+  if (error) { toast('Order failed: ' + error.message); return; }
+  const { error: e2 } = await sb.from('order_items').insert(items.map(i => ({ ...i, order_id: order.id })));
+  if (e2) { toast('Order saved but items failed'); return; }
+  state.cart = {}; saveCart(); updateCartCount(); renderDrawer();
   ['custName','custEmail','custAddress'].forEach(i => document.getElementById(i).value = '');
-  save(); updateCartCount(); renderDrawer();
   closeCheckout(); closeCart();
   toast('Order placed! 🎉');
 }
 
-/* ---------- ORDERS ---------- */
+/* ============== ORDERS (admin) ============== */
 function renderOrders() {
   const wrap = document.getElementById('ordersPanel');
-  if (data.orders.length === 0) { wrap.innerHTML = '<p class="empty">No orders yet.</p>'; return; }
+  if (state.orders.length === 0) { wrap.innerHTML = '<p class="empty">No orders yet.</p>'; return; }
   wrap.innerHTML = `<table>
     <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Date</th><th></th></tr></thead>
-    <tbody>${data.orders.map(o => `
+    <tbody>${state.orders.map(o => `
       <tr>
         <td><strong>#${o.id}</strong></td>
         <td>${escapeHtml(o.customer.name)}<br><small style="color:var(--muted)">${escapeHtml(o.customer.email)}</small></td>
@@ -740,15 +773,24 @@ function renderOrders() {
         <td><button class="danger" onclick="deleteOrder(${o.id})">Delete</button></td>
       </tr>`).join('')}</tbody></table>`;
 }
-function changeStatus(id, status) { const o = data.orders.find(x => x.id === id); if (o) { o.status = status; save(); renderOrders(); } }
-function deleteOrder(id) { if (!confirm('Delete this order?')) return; data.orders = data.orders.filter(o => o.id !== id); save(); renderOrders(); }
+async function changeStatus(id, status) {
+  const { error } = await sb.from('orders').update({ status }).eq('id', id);
+  if (error) { toast(error.message); return; }
+  loadOrders();
+}
+async function deleteOrder(id) {
+  if (!confirm('Delete this order?')) return;
+  const { error } = await sb.from('orders').delete().eq('id', id);
+  if (error) { toast(error.message); return; }
+  loadOrders();
+}
 
-/* ---------- ADMIN ---------- */
+/* ============== ADMIN — PRODUCTS ============== */
 function refreshSelects() {
   const cs = document.getElementById('pCategory');
-  if (cs) cs.innerHTML = data.categories.filter(c => c !== 'All').map(c => `<option>${escapeHtml(c)}</option>`).join('');
+  if (cs) cs.innerHTML = state.categories.filter(c => c !== 'All').map(c => `<option>${escapeHtml(c)}</option>`).join('');
   const bs = document.getElementById('pBrand');
-  if (bs) bs.innerHTML = data.brands.filter(b => b !== 'All').map(b => `<option>${escapeHtml(b)}</option>`).join('');
+  if (bs) bs.innerHTML = state.brands.filter(b => b !== 'All').map(b => `<option>${escapeHtml(b)}</option>`).join('');
 }
 let editingProductId = null;
 function openProductModal(id) {
@@ -756,7 +798,7 @@ function openProductModal(id) {
   refreshSelects();
   const title = document.getElementById('productModalTitle');
   if (id) {
-    const p = data.products.find(x => x.id === id); if (!p) return;
+    const p = state.products.find(x => x.id === id); if (!p) return;
     title.textContent = 'Edit Product';
     document.getElementById('pName').value = p.name;
     document.getElementById('pPrice').value = p.price;
@@ -772,32 +814,31 @@ function openProductModal(id) {
   document.getElementById('productModal').classList.add('open');
 }
 function closeProductModal() { document.getElementById('productModal').classList.remove('open'); editingProductId = null; }
-function saveProduct() {
-  const name = document.getElementById('pName').value.trim();
-  const price = parseFloat(document.getElementById('pPrice').value);
-  const category = document.getElementById('pCategory').value;
-  const brand = document.getElementById('pBrand').value;
-  const model = document.getElementById('pModel').value.trim();
-  const images = document.getElementById('pImages').value.split('\n').map(s => s.trim()).filter(Boolean);
-  const desc = document.getElementById('pDesc').value.trim();
-  if (!name || isNaN(price) || price < 0) { toast('Enter a valid name and price'); return; }
-  if (editingProductId) {
-    const p = data.products.find(x => x.id === editingProductId);
-    Object.assign(p, { name, price, category, brand, model, images, desc });
-    delete p.image;
-    toast('Product updated');
-  } else {
-    const id = (data.products.reduce((m,p) => Math.max(m,p.id), 0) || 0) + 1;
-    data.products.push({ id, name, price, category, brand, model, images, desc });
-    toast('Product added');
-  }
-  save(); closeProductModal(); renderAdminProducts();
+async function saveProduct() {
+  const payload = {
+    name: document.getElementById('pName').value.trim(),
+    price: parseFloat(document.getElementById('pPrice').value),
+    category: document.getElementById('pCategory').value,
+    brand: document.getElementById('pBrand').value,
+    model: document.getElementById('pModel').value.trim(),
+    images: document.getElementById('pImages').value.split('\n').map(s => s.trim()).filter(Boolean),
+    description: document.getElementById('pDesc').value.trim()
+  };
+  if (!payload.name || isNaN(payload.price) || payload.price < 0) { toast('Enter a valid name and price'); return; }
+  const { error } = editingProductId
+    ? await sb.from('products').update(payload).eq('id', editingProductId)
+    : await sb.from('products').insert(payload);
+  if (error) { toast(error.message); return; }
+  toast(editingProductId ? 'Product updated' : 'Product added');
+  closeProductModal();
+  await loadAll();
+  renderAdminProducts();
 }
 function renderAdminProducts() {
   const wrap = document.getElementById('adminProductList');
-  if (data.products.length === 0) { wrap.innerHTML = '<p class="empty">No products yet. Click "+ New Product" to add one.</p>'; return; }
+  if (state.products.length === 0) { wrap.innerHTML = '<p class="empty">No products yet. Click "+ New Product" to add one.</p>'; return; }
   wrap.innerHTML = `<table><thead><tr><th>Name</th><th>Category</th><th>Brand</th><th>Model</th><th>Photos</th><th>Price</th><th></th></tr></thead><tbody>
-    ${data.products.map(p => `<tr>
+    ${state.products.map(p => `<tr>
       <td>${escapeHtml(p.name)}</td>
       <td>${escapeHtml(p.category||'')}</td>
       <td>${escapeHtml(p.brand||'')}</td>
@@ -810,89 +851,86 @@ function renderAdminProducts() {
       </td>
     </tr>`).join('')}</tbody></table>`;
 }
-function removeProduct(id) {
+async function removeProduct(id) {
   if (!confirm('Remove this product?')) return;
-  data.products = data.products.filter(p => p.id !== id);
-  delete data.cart[id]; save(); renderAdminProducts(); updateCartCount();
+  const { error } = await sb.from('products').delete().eq('id', id);
+  if (error) { toast(error.message); return; }
+  delete state.cart[id]; saveCart(); updateCartCount();
+  await loadAll(); renderAdminProducts();
 }
 
-function addCategory() {
-  const c = document.getElementById('newCategory').value.trim();
-  if (!c) return;
-  if (data.categories.includes(c)) { toast('Category already exists'); return; }
-  data.categories.push(c);
+/* ============== ADMIN — CATEGORIES & BRANDS ============== */
+async function addCategory() {
+  const c = document.getElementById('newCategory').value.trim(); if (!c) return;
+  const { error } = await sb.from('categories').insert({ name: c, position: 999 });
+  if (error) { toast(error.message); return; }
   document.getElementById('newCategory').value = '';
-  save(); renderAdminCategories(); refreshSelects();
+  await loadAll(); renderAdminCategories(); refreshSelects();
 }
 function renderAdminCategories() {
   const wrap = document.getElementById('adminCategoryList');
   wrap.innerHTML = `<table><thead><tr><th>Category</th><th></th></tr></thead><tbody>
-    ${data.categories.map(c => `<tr>
+    ${state.categories.map(c => `<tr>
       <td>${escapeHtml(c)}</td>
       <td>${c==='All'?'<small style="color:var(--muted)">protected</small>':`<button class="danger" onclick="removeCategory('${escapeAttr(c)}')">Remove</button>`}</td>
     </tr>`).join('')}</tbody></table>`;
 }
-function removeCategory(c) {
+async function removeCategory(c) {
   if (c === 'All') return;
-  data.categories = data.categories.filter(x => x !== c);
-  data.products.forEach(p => { if (p.category === c) p.category = 'All'; });
-  if (data.filter === c) data.filter = 'All';
-  save(); renderAdminCategories(); refreshSelects();
+  const { error } = await sb.from('categories').delete().eq('name', c);
+  if (error) { toast(error.message); return; }
+  await loadAll(); renderAdminCategories(); refreshSelects();
 }
-
-function addBrand() {
-  const b = document.getElementById('newBrand').value.trim();
-  if (!b) return;
-  if (data.brands.includes(b)) { toast('Brand already exists'); return; }
-  data.brands.push(b);
+async function addBrand() {
+  const b = document.getElementById('newBrand').value.trim(); if (!b) return;
+  const { error } = await sb.from('brands').insert({ name: b, position: 999 });
+  if (error) { toast(error.message); return; }
   document.getElementById('newBrand').value = '';
-  save(); renderAdminBrands(); refreshSelects();
+  await loadAll(); renderAdminBrands(); refreshSelects();
 }
 function renderAdminBrands() {
   const wrap = document.getElementById('adminBrandList');
   wrap.innerHTML = `<table><thead><tr><th>Brand / Company</th><th></th></tr></thead><tbody>
-    ${data.brands.map(b => `<tr>
+    ${state.brands.map(b => `<tr>
       <td>${escapeHtml(b)}</td>
       <td>${b==='All'?'<small style="color:var(--muted)">protected</small>':`<button class="danger" onclick="removeBrand('${escapeAttr(b)}')">Remove</button>`}</td>
     </tr>`).join('')}</tbody></table>`;
 }
-function removeBrand(b) {
+async function removeBrand(b) {
   if (b === 'All') return;
-  data.brands = data.brands.filter(x => x !== b);
-  data.products.forEach(p => { if (p.brand === b) p.brand = ''; });
-  if (data.brandFilter === b) data.brandFilter = 'All';
-  save(); renderAdminBrands(); refreshSelects();
+  const { error } = await sb.from('brands').delete().eq('name', b);
+  if (error) { toast(error.message); return; }
+  await loadAll(); renderAdminBrands(); refreshSelects();
 }
 
 function exportData() {
-  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const blob = new Blob([JSON.stringify({ products: state.products, orders: state.orders }, null, 2)], {type:'application/json'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'glowcycle-export-'+new Date().toISOString().slice(0,10)+'.json';
+  a.download = 'signalmoto-export-'+new Date().toISOString().slice(0,10)+'.json';
   a.click();
 }
-function resetAll() {
-  if (!confirm('Erase ALL data and reload defaults?')) return;
-  data = JSON.parse(JSON.stringify(defaultData));
-  save(); renderChips(); renderProducts(); renderAdminProducts(); renderAdminCategories(); renderAdminBrands(); refreshSelects(); updateCartCount();
-}
+function resetAll() { toast('To reset, run TRUNCATE in Supabase SQL editor.'); }
 
-/* ---------- HELPERS ---------- */
-function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function escapeAttr(s) { return String(s).replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
+/* ============== HELPERS ============== */
+function escapeHtml(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function escapeAttr(s) { return String(s == null ? '' : s).replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
 let toastTimer;
 function toast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg; t.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
 }
 
-/* ---------- INIT ---------- */
-applyAuthUI();
-renderChips();
-renderProducts();
-updateCartCount();
+/* ============== INIT ============== */
+(async function init() {
+  updateCartCount();
+  if (!sb) { showConfigError(); return; }
+  await refreshSession();
+  sb.auth.onAuthStateChange(() => refreshSession());
+  await loadAll();
+})();
 </script>
 </body>
 </html>
