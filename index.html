@@ -774,14 +774,16 @@ function renderOrders() {
       </tr>`).join('')}</tbody></table>`;
 }
 async function changeStatus(id, status) {
-  const { error } = await sb.from('orders').update({ status }).eq('id', id);
+  const { data, error } = await sb.from('orders').update({ status }).eq('id', id).select();
   if (error) { toast(error.message); return; }
+  if (!data || data.length === 0) { toast('Update blocked — admin permission missing'); return; }
   loadOrders();
 }
 async function deleteOrder(id) {
   if (!confirm('Delete this order?')) return;
-  const { error } = await sb.from('orders').delete().eq('id', id);
+  const { data, error } = await sb.from('orders').delete().eq('id', id).select();
   if (error) { toast(error.message); return; }
+  if (!data || data.length === 0) { toast('Delete blocked — admin permission missing'); return; }
   loadOrders();
 }
 
@@ -853,10 +855,12 @@ function renderAdminProducts() {
 }
 async function removeProduct(id) {
   if (!confirm('Remove this product?')) return;
-  const { error } = await sb.from('products').delete().eq('id', id);
+  const { data, error } = await sb.from('products').delete().eq('id', id).select();
   if (error) { toast(error.message); return; }
+  if (!data || data.length === 0) { toast('Delete blocked — check your admin permissions (see console)'); console.warn('RLS blocked product delete. User:', state.user?.email, 'isAdmin:', state.isAdmin); return; }
   delete state.cart[id]; saveCart(); updateCartCount();
   await loadAll(); renderAdminProducts();
+  toast('Product removed');
 }
 
 /* ============== ADMIN — CATEGORIES & BRANDS ============== */
