@@ -962,7 +962,8 @@ async function submitContact(channel) {
   const message = document.getElementById('cMessage').value.trim();
   if (!name || !phone || !message) { toast('Please fill name, phone, and message'); return; }
   if (sb) {
-    await sb.from('inquiries').insert({ name, phone, email, message });
+    const { error } = await sb.from('inquiries').insert({ name, phone, email, message });
+    if (error) { toast('DB save failed: ' + error.message); console.error(error); }
   }
   const text = `Hi SignalMoto!%0A%0A*Name:* ${encodeURIComponent(name)}%0A*Phone:* ${encodeURIComponent(phone)}${email?`%0A*Email:* ${encodeURIComponent(email)}`:''}%0A%0A*Requirement:*%0A${encodeURIComponent(message)}`;
   if (channel === 'whatsapp') {
